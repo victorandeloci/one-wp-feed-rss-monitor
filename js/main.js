@@ -69,10 +69,13 @@
 				}
 			});
 
+			var alertEmailInput = document.getElementById('one_wp_feed_rss_monitor_alert_email');
+
 			var formData = new FormData();
 			formData.append('action', 'one_wp_feed_rss_monitor_save');
 			formData.append('feed_url_list', JSON.stringify(feedUrls));
 			formData.append('default_category_id', defaultCategory.value);
+			formData.append('alert_email', alertEmailInput ? alertEmailInput.value.trim() : '');
 			formData.append('ids_to_terms', JSON.stringify(idsToTerms));
 			formData.append('nonce', config.nonce || '');
 
@@ -134,6 +137,44 @@
 				});
 		});
 	}
+
+	document.querySelectorAll('.one_wp_feed_rss_monitor_archive_btn').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var postId = btn.getAttribute('data-post-id');
+			if (!postId) {
+				return;
+			}
+
+			btn.disabled = true;
+			document.body.style.cursor = 'wait';
+			showNotice(i18n.archiving || 'Baixando e hospedando o episódio localmente...', 'success');
+
+			var formData = new FormData();
+			formData.append('action', 'one_wp_feed_rss_monitor_archive_episode');
+			formData.append('post_id', postId);
+			formData.append('nonce', config.nonce || '');
+
+			fetch(config.ajaxUrl, {
+				method: 'POST',
+				body: formData
+			})
+				.then(parseResponse)
+				.then(function (json) {
+					var message = json && json.data && json.data.message ? json.data.message : i18n.genericError;
+					showNotice(message, json && json.success ? 'success' : 'error');
+					if (json && json.success) {
+						window.setTimeout(function () { window.location.reload(); }, 800);
+					}
+				})
+				.catch(function () {
+					showNotice(i18n.genericError || 'Erro inesperado.', 'error');
+				})
+				.finally(function () {
+					btn.disabled = false;
+					document.body.style.cursor = 'default';
+				});
+		});
+	});
 
 	var addFeedBtn = document.getElementById('one_wp_feed_rss_monitor_add_btn');
 	if (addFeedBtn) {

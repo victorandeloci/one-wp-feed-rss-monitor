@@ -37,6 +37,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<button class="button-secondary" id="one_wp_feed_rss_monitor_add_btn" type="button">Adicionar feed</button>
 				</td>
 			</tr>
+			<tr>
+				<th scope="row"><label for="one_wp_feed_rss_monitor_alert_email">E-mail de alerta de takedown:</label></th>
+				<td colspan="2">
+					<input
+						type="email"
+						name="one_wp_feed_rss_monitor_alert_email"
+						id="one_wp_feed_rss_monitor_alert_email"
+						value="<?php echo esc_attr( isset( $options['alert_email'] ) ? $options['alert_email'] : '' ); ?>"
+						class="regular-text"
+					/>
+					<p class="description">Recebe aviso quando um episódio sair do feed do Spotify. Vazio = e-mail do administrador do site.</p>
+				</td>
+			</tr>
 			<?php if ( ! empty( $categories ) ) : ?>
 				<?php $default_category_id = (string) $options['default_category_id']; ?>
 				<tr>
